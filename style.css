@@ -48,3 +48,19 @@ body.dark-mode .next-button:hover{background:#443b5c}
 
 /* Keep message bubbles only as wide as their content */
 .messages .msg{width:fit-content;max-width:min(80%,600px);}
+
+/* Compact chat actions menu */
+.chat-head-actions{display:flex;align-items:center;gap:9px}
+.chat-menu-wrap{position:relative}
+.chat-menu-toggle{border:1px solid var(--line);font-weight:700;min-width:76px}
+.chat-menu{position:absolute;top:calc(100% + 9px);right:0;z-index:1600;min-width:150px;padding:6px;background:#fff;border:1px solid #e8eaf4;border-radius:13px;box-shadow:0 12px 35px #17132d25;display:flex;flex-direction:column;gap:3px}
+.chat-menu[hidden]{display:none!important}
+.chat-menu button{width:100%;text-align:left;padding:10px 12px;border-radius:8px;background:transparent;color:#394056;font-size:13px}
+.chat-menu button:hover{background:#f2f1fb}
+.chat-menu #end{color:#5144c9}
+.chat-menu #report,.chat-menu #block{color:#bd4b60}
+body.dark-mode .chat-menu{background:#242033;border-color:#514766;box-shadow:0 12px 35px #0006}
+body.dark-mode .chat-menu button{color:#eee8ff}
+body.dark-mode .chat-menu button:hover{background:#403750}
+body.dark-mode .chat-menu #report,body.dark-mode .chat-menu #block{color:#ffb7c4}
+@media(max-width:520px){.chat-head-actions{gap:6px}.chat-menu{min-width:142px}}
