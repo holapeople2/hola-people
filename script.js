@@ -85,6 +85,7 @@ async function startMatching() {
   isWaiting = true;
   currentChat = null;
 
+  document.body.classList.add("chat-active");
   $("setup").hidden = true;
   $("chat").hidden = false;
   $("partner").textContent = "Finding a stranger...";
@@ -226,6 +227,8 @@ async function leaveChat() {
 async function endChat() {
   await leaveChat();
 
+  document.body.classList.remove("chat-active");
+  document.body.classList.remove("chat-active");
   $("chat").hidden = true;
   $("setup").hidden = false;
   clearMessages();
@@ -329,6 +332,7 @@ async function initialize() {
     }
 
     if (activeChats && activeChats.length > 0) {
+      document.body.classList.add("chat-active");
       $("setup").hidden = true;
       $("chat").hidden = false;
       await openChat(activeChats[0].id);
