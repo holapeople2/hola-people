@@ -23,10 +23,16 @@ let partnerUserId = null;
 let friendsRefreshTimer = null;
 let messagePollTimer = null;
 let seenMessageIds = new Set();
+let seenMessageSnapshots = new Map();
 
 function displayMessageOnce(msg) {
-  if (!msg || !msg.id || seenMessageIds.has(msg.id)) return;
+  if (!msg || !msg.id) return;
+  const snapshot = JSON.stringify(msg);
+  if (seenMessageSnapshots.get(msg.id) === snapshot) return;
+  const existing = document.querySelector('[data-msg-id="' + msg.id + '"]');
+  if (existing) existing.remove();
   seenMessageIds.add(msg.id);
+  seenMessageSnapshots.set(msg.id, snapshot);
   showMessage(msg);
 }
 
@@ -300,6 +306,7 @@ async function openChat(chatId) {
   clearInterval(messagePollTimer);
   messagePollTimer = null;
   seenMessageIds = new Set();
+  seenMessageSnapshots = new Map();
 
   $("partner").textContent = "Stranger";
   clearMessages();
@@ -362,6 +369,7 @@ async function openChat(chatId) {
         const existing = document.querySelector('[data-msg-id="' + payload.new.id + '"]');
         if (existing) existing.remove();
         seenMessageIds.delete(payload.new.id);
+        seenMessageSnapshots.delete(payload.new.id);
         displayMessageOnce(payload.new);
       }
     )
@@ -375,7 +383,7 @@ async function openChat(chatId) {
       },
       (payload) => {
         const id = payload.old && payload.old.id;
-        if (id) { const existing = document.querySelector('[data-msg-id="' + id + '"]'); if (existing) existing.remove(); seenMessageIds.delete(id); }
+        if (id) { const existing = document.querySelector('[data-msg-id="' + id + '"]'); if (existing) existing.remove(); seenMessageIds.delete(id); seenMessageSnapshots.delete(id); }
       }
     )
     .subscribe();
@@ -486,6 +494,7 @@ async function leaveChat() {
   clearInterval(messagePollTimer);
   messagePollTimer = null;
   seenMessageIds = new Set();
+  seenMessageSnapshots = new Map();
   clearInterval(waitingTimer);
   waitingTimer = null;
   isWaiting = false;
