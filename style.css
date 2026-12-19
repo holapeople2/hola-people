@@ -41,3 +41,11 @@ body.dark-mode footer{color:#aaa2bb}
 body.dark-mode .theme-toggle{background:#302b40;border-color:#514766;color:#f5edff}
 body.dark-mode .theme-toggle:hover{background:#403750}
 @media(max-width:520px){.header-tools{gap:8px}.theme-toggle{padding:8px 10px;font-size:11px}.online{display:none}}
+
+
+/* Live online visitor counter */
+.live-count{display:inline-flex;align-items:center;gap:5px;color:#269b70;font-size:13px;font-weight:600;white-space:nowrap}
+.live-count i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#36c98b;box-shadow:0 0 0 3px #36c98b22}
+.live-count strong{font-variant-numeric:tabular-nums}
+body.dark-mode .live-count{color:#70e0b0}
+@media(max-width:520px){.header-tools{gap:10px}.live-count{font-size:11px}}
