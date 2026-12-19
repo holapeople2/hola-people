@@ -126,7 +126,7 @@ body.dark-mode .friend-request-toast>button{color:#c5bdcf}
 .msg-options-menu[hidden]{display:none!important}
 .msg-options-menu button{padding:8px 10px;text-align:left;border-radius:7px;background:transparent;color:inherit;font-size:12px;white-space:nowrap}
 .msg-options-menu button:hover{background:#f0edff}
-.msg-reactions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.msg-reactions{position:absolute;left:22px;bottom:1px;display:flex;flex-wrap:wrap;gap:5px;margin:0;z-index:2}.msg.mine .msg-reactions{left:auto;right:22px}
 .reaction-chip{border:1px solid #dcd8f4;border-radius:999px;padding:3px 8px;background:#fff;color:#5144c9;font-size:12px}
 .reaction-chip.selected{background:#e9e5ff;border-color:#8b7df0;box-shadow:0 0 0 1px #8b7df0}
 .msg-reply-quote{font-size:11px;opacity:.8;padding:5px 8px;margin:0 0 6px;border-left:3px solid currentColor;background:#0000000b;border-radius:4px;max-width:100%;overflow-wrap:anywhere}
