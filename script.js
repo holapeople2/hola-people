@@ -42,21 +42,18 @@ function displayMessageOnce(msg) {
   seenMessageSnapshots.set(msg.id, snapshot);
   showMessage(msg);
 
-  // Updates (e.g. reactions) replace the message in its original position,
-  // rather than appending it to the bottom of the conversation.
-  if (wasExisting && messageBox) {
+  // Always sort rendered messages by their database timestamp. This keeps
+  // reaction/edit updates from jumping to the bottom even when polling refreshes.
+  if (messageBox) {
     const updatedNode = messageBox.querySelector('[data-msg-id="' + msg.id + '"]');
-    if (updatedNode && originalParent === messageBox && originalIndex >= 0) {
-      // Restore exact child index. This is robust even if sibling references
-      // are concurrently refreshed by realtime/polling updates.
-      const targetAtIndex = messageBox.children[originalIndex];
-      if (targetAtIndex && targetAtIndex !== updatedNode) {
-        messageBox.insertBefore(updatedNode, targetAtIndex);
-      } else if (!targetAtIndex) {
-        messageBox.appendChild(updatedNode);
-      }
+    if (updatedNode && msg.created_at) {
+      const updatedTime = new Date(msg.created_at).getTime();
+      const following = Array.from(messageBox.querySelectorAll(".msg[data-created-at]"))
+        .find(node => node !== updatedNode && new Date(node.dataset.createdAt).getTime() > updatedTime);
+      if (following) messageBox.insertBefore(updatedNode, following);
+      else messageBox.appendChild(updatedNode);
     }
-    messageBox.scrollTop = previousScrollTop;
+    if (wasExisting) messageBox.scrollTop = previousScrollTop;
   }
 }
 
@@ -84,6 +81,7 @@ function showMessage(msg) {
   const node = document.createElement("div");
   node.className = mine ? "msg mine" : "msg";
   if (msg && msg.id) node.dataset.msgId = msg.id;
+  if (msg && msg.created_at) node.dataset.createdAt = msg.created_at;
 
   if (msg && msg.reply_to) {
     const quote = document.createElement("div");
