@@ -8,6 +8,7 @@ const $ = (id) => document.getElementById(id);
 let db;
 let currentUser = null;
 let currentChat = null;
+const ACTIVE_CHAT_STORAGE_KEY = "hola-people-active-chat";
 let chatChannel = null;
 let typingChannel = null;
 let typingTimer = null;
@@ -189,6 +190,7 @@ async function openChat(chatId) {
   waitingTimer = null;
   isWaiting = false;
   currentChat = chatId;
+  try { localStorage.setItem(ACTIVE_CHAT_STORAGE_KEY, chatId); } catch (storageError) { console.warn("Could not persist active chat:", storageError); }
   clearTimeout(typingTimer);
   localTyping = false;
   $("typingIndicator").hidden = true;
@@ -374,6 +376,7 @@ async function leaveChat() {
 
   currentChat = null;
   partnerUserId = null;
+  try { localStorage.removeItem(ACTIVE_CHAT_STORAGE_KEY); } catch (storageError) { console.warn("Could not clear saved chat:", storageError); }
 }
 
 async function endChat() {
@@ -472,25 +475,47 @@ async function initialize() {
     $("start").disabled = false;
     $("partner").textContent = "Ready to chat";
 
-    // Restore an active conversation after a page refresh.
-    const { data: activeChats, error: restoreError } = await db
-      .from("conversations")
-      .select("id")
-      .eq("status", "active")
-      .or(`user_a.eq.${currentUser.id},user_b.eq.${currentUser.id}`)
-      .order("created_at", { ascending: false })
-      .limit(1);
+    // Restore the exact active conversation saved in this browser first.
+    // Fall back to finding the latest active conversation for this user.
+    let restoreChatId = null;
+    let savedChatId = null;
+    try { savedChatId = localStorage.getItem(ACTIVE_CHAT_STORAGE_KEY); } catch (storageError) { console.warn("Could not read saved chat:", storageError); }
 
-    if (restoreError) {
-      console.error("Could not restore active chat:", restoreError);
-      return;
+    if (savedChatId) {
+      const { data: savedChat, error: savedChatError } = await db
+        .from("conversations")
+        .select("id")
+        .eq("id", savedChatId)
+        .eq("status", "active")
+        .or(`user_a.eq.${currentUser.id},user_b.eq.${currentUser.id}`)
+        .maybeSingle();
+      if (savedChatError) console.error("Saved chat restore check failed:", savedChatError);
+      if (savedChat && savedChat.id) restoreChatId = savedChat.id;
     }
 
-    if (activeChats && activeChats.length > 0) {
+    if (!restoreChatId) {
+      const { data: activeChats, error: restoreError } = await db
+        .from("conversations")
+        .select("id")
+        .eq("status", "active")
+        .or(`user_a.eq.${currentUser.id},user_b.eq.${currentUser.id}`)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (restoreError) {
+        console.error("Could not restore active chat:", restoreError);
+        return;
+      }
+      if (activeChats && activeChats.length > 0) restoreChatId = activeChats[0].id;
+    }
+
+    if (restoreChatId) {
       document.body.classList.add("chat-active");
       $("setup").hidden = true;
       $("chat").hidden = false;
-      await openChat(activeChats[0].id);
+      await openChat(restoreChatId);
+    } else {
+      try { localStorage.removeItem(ACTIVE_CHAT_STORAGE_KEY); } catch (storageError) { console.warn("Could not clear stale chat:", storageError); }
     }
   } catch (error) {
     console.error(error);
