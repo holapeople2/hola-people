@@ -149,3 +149,7 @@ body.dark-mode .msg-quickbar{background:#242033;border-color:#514766;box-shadow:
 body.dark-mode .msg-quickbar button:hover{background:#403750}
 body.dark-mode .msg-quickbar .msg-quick-reply{border-color:#514766;color:#70e0b0}
 @media(hover:none){.msg-quickbar{opacity:0;visibility:hidden}.msg-quickbar.quickbar-open{opacity:1;visibility:visible}}
+
+/* Keep quick reaction toolbar inside the viewport on both sides */
+.msg:not(.mine) .msg-quickbar{left:0;right:auto;max-width:calc(100vw - 32px);box-sizing:border-box}
+.msg.mine .msg-quickbar{left:auto;right:0;max-width:calc(100vw - 32px);box-sizing:border-box}
