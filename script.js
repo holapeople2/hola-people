@@ -313,6 +313,26 @@ async function initialize() {
 
     $("start").disabled = false;
     $("partner").textContent = "Ready to chat";
+
+    // Restore an active conversation after a page refresh.
+    const { data: activeChats, error: restoreError } = await db
+      .from("conversations")
+      .select("id")
+      .eq("status", "active")
+      .or(`user_a.eq.${currentUser.id},user_b.eq.${currentUser.id}`)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (restoreError) {
+      console.error("Could not restore active chat:", restoreError);
+      return;
+    }
+
+    if (activeChats && activeChats.length > 0) {
+      $("setup").hidden = true;
+      $("chat").hidden = false;
+      await openChat(activeChats[0].id);
+    }
   } catch (error) {
     console.error(error);
     alert("Connection failed: " + error.message);
