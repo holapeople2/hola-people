@@ -109,7 +109,9 @@ async function connect() {
     .on("presence", { event: "sync" }, () => {
       const count = Object.keys(presenceChannel.presenceState()).length;
       const counter = $("onlineCount");
+      const chatCounter = $("chatOnlineCount");
       if (counter) counter.textContent = String(count);
+      if (chatCounter) chatCounter.textContent = String(count);
     })
     .subscribe(async (status) => {
       if (status === "SUBSCRIBED") {
