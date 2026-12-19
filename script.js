@@ -78,7 +78,6 @@ async function startMatching() {
 
   $("partner").textContent = "Waiting for a stranger…";
 
-  // Check whether another user has matched with us.
   waitingTimer = setInterval(async () => {
     if (!isWaiting || currentChat) return;
 
@@ -156,6 +155,7 @@ async function sendMessage(event) {
   const body = input.value.trim();
 
   if (!body || !currentChat) return;
+
   if (body.length > 500) {
     alert("Maximum 500 characters.");
     return;
@@ -207,6 +207,74 @@ async function nextStranger() {
   await startMatching();
 }
 
+// Clean up after a successful report or block
+async function finishModeration() {
+  clearInterval(waitingTimer);
+  waitingTimer = null;
+  isWaiting = false;
+
+  if (chatChannel) {
+    await db.removeChannel(chatChannel);
+    chatChannel = null;
+  }
+
+  currentChat = null;
+
+  $("chat").hidden = true;
+  $("setup").hidden = false;
+  clearMessages();
+}
+
+// Report current stranger
+async function reportUser() {
+  if (!currentChat) {
+    return alert("There is no active chat to report.");
+  }
+
+  const reason = prompt(
+    "Why are you reporting this user?",
+    "Inappropriate behavior"
+  );
+
+  if (reason === null) return;
+
+  const { error } = await db.rpc("report_user", {
+    p_chat_id: currentChat,
+    p_reason: reason.trim() || "Inappropriate behavior"
+  });
+
+  if (error) {
+    alert("Report failed: " + error.message);
+    return;
+  }
+
+  await finishModeration();
+  alert("Report submitted successfully. Thank you.");
+}
+
+// Block current stranger
+async function blockUser() {
+  if (!currentChat) {
+    return alert("There is no active chat to block.");
+  }
+
+  if (!confirm("Are you sure you want to block this stranger?")) {
+    return;
+  }
+
+  const { error } = await db.rpc("block_user", {
+    p_chat_id: currentChat
+  });
+
+  if (error) {
+    alert("Block failed: " + error.message);
+    return;
+  }
+
+  await finishModeration();
+  alert("User blocked successfully.");
+}
+
 async function initialize() {
   try {
     $("start").disabled = true;
@@ -253,12 +321,7 @@ $("messageForm").addEventListener("submit", sendMessage);
 $("next").addEventListener("click", nextStranger);
 $("end").addEventListener("click", endChat);
 
-$("report").addEventListener("click", () => {
-  alert("Reporting is not connected yet.");
-});
-
-$("block").addEventListener("click", () => {
-  alert("Blocking is not connected yet.");
-});
+$("report").addEventListener("click", reportUser);
+$("block").addEventListener("click", blockUser);
 
 initialize();
