@@ -432,12 +432,30 @@ $("start").addEventListener("click", async () => {
 
 $("messageForm").addEventListener("submit", sendMessage);
 $("next").addEventListener("click", nextStranger);
-$("end").addEventListener("click", endChat);
+$("end").addEventListener("click", () => { closeChatMenu(); endChat(); });
 
-$("report").addEventListener("click", reportUser);
-$("block").addEventListener("click", blockUser);
+$("report").addEventListener("click", () => { closeChatMenu(); reportUser(); });
+$("block").addEventListener("click", () => { closeChatMenu(); blockUser(); });
 
 initialize();
+
+// CHAT ACTIONS MENU
+const chatMenu = $("chatMenu");
+const chatMenuToggle = $("chatMenuToggle");
+function closeChatMenu() {
+  if (chatMenu) chatMenu.hidden = true;
+  if (chatMenuToggle) chatMenuToggle.setAttribute("aria-expanded", "false");
+}
+if (chatMenuToggle) chatMenuToggle.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const opening = chatMenu.hidden;
+  chatMenu.hidden = !opening;
+  chatMenuToggle.setAttribute("aria-expanded", String(opening));
+});
+document.addEventListener("click", (event) => {
+  if (chatMenu && !chatMenu.contains(event.target) && !chatMenuToggle.contains(event.target)) closeChatMenu();
+});
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeChatMenu(); });
 
 // FRIEND REQUESTS AND FRIEND LIST
 const friendsPanel = $("friendsPanel");
