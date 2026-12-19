@@ -396,6 +396,24 @@ async function openChat(chatId) {
         if (id) { const existing = document.querySelector('[data-msg-id="' + id + '"]'); if (existing) existing.remove(); seenMessageIds.delete(id); seenMessageSnapshots.delete(id); }
       }
     )
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "conversations",
+        filter: "id=eq." + chatId
+      },
+      (payload) => {
+        if (payload.new && payload.new.status !== "active" && currentChat === chatId) {
+          const notice = document.createElement("div");
+          notice.className = "chat-system-notice stranger-left-notice";
+          notice.textContent = "Stranger left the chat.";
+          $("messages").appendChild(notice);
+          $("messages").scrollTop = $("messages").scrollHeight;
+        }
+      }
+    )
     .subscribe();
 
   typingChannel = db.channel("chat-typing-" + chatId);
