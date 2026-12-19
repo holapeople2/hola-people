@@ -114,6 +114,49 @@ function showMessage(msg) {
   }
 
   if (msg && msg.id && !msg.is_unsent) {
+    // Quick reactions + reply arrow: hover on desktop, long-press on touch.
+    const quickBar = document.createElement("div");
+    quickBar.className = "msg-quickbar";
+    ["😂","❤️","😮","😢","😡","👍"].forEach(emoji => {
+      const reactionButton = document.createElement("button");
+      reactionButton.type = "button";
+      reactionButton.className = "msg-quick-reaction";
+      reactionButton.textContent = emoji;
+      reactionButton.title = emoji;
+      reactionButton.addEventListener("click", event => {
+        event.stopPropagation();
+        quickBar.classList.remove("quickbar-open");
+        toggleReaction(msg.id, emoji);
+      });
+      quickBar.appendChild(reactionButton);
+    });
+    const replyButton = document.createElement("button");
+    replyButton.type = "button";
+    replyButton.className = "msg-quick-reply";
+    replyButton.textContent = "↩";
+    replyButton.title = "Reply";
+    replyButton.setAttribute("aria-label", "Reply to this message");
+    replyButton.addEventListener("click", event => {
+      event.stopPropagation();
+      quickBar.classList.remove("quickbar-open");
+      setReplyTarget(msg);
+    });
+    quickBar.appendChild(replyButton);
+    node.appendChild(quickBar);
+
+    let pressTimer = null;
+    node.addEventListener("pointerdown", event => {
+      if (event.pointerType === "touch" || event.pointerType === "pen") {
+        pressTimer = setTimeout(() => {
+          quickBar.classList.add("quickbar-open");
+          pressTimer = null;
+        }, 500);
+      }
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(eventName => node.addEventListener(eventName, () => {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+    }));
+
     const actionsWrap = document.createElement("div");
     actionsWrap.className = "msg-actions-wrap";
     const toggle = document.createElement("button");
