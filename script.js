@@ -29,11 +29,32 @@ function displayMessageOnce(msg) {
   if (!msg || !msg.id) return;
   const snapshot = JSON.stringify(msg);
   if (seenMessageSnapshots.get(msg.id) === snapshot) return;
+
   const existing = document.querySelector('[data-msg-id="' + msg.id + '"]');
+  const messageBox = $("messages");
+  const previousScrollTop = messageBox ? messageBox.scrollTop : 0;
+  const wasExisting = Boolean(existing);
+  const originalParent = existing ? existing.parentNode : null;
+  const originalNextSibling = existing ? existing.nextSibling : null;
+
   if (existing) existing.remove();
   seenMessageIds.add(msg.id);
   seenMessageSnapshots.set(msg.id, snapshot);
   showMessage(msg);
+
+  // Updates (e.g. reactions) replace the message in its original position,
+  // rather than appending it to the bottom of the conversation.
+  if (wasExisting && messageBox) {
+    const updatedNode = messageBox.querySelector('[data-msg-id="' + msg.id + '"]');
+    if (updatedNode && originalParent === messageBox) {
+      if (originalNextSibling && originalNextSibling.parentNode === messageBox) {
+        messageBox.insertBefore(updatedNode, originalNextSibling);
+      } else {
+        messageBox.appendChild(updatedNode);
+      }
+    }
+    messageBox.scrollTop = previousScrollTop;
+  }
 }
 
 async function pollChatMessages(chatId) {
