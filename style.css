@@ -89,10 +89,11 @@ body.dark-mode .composer .photo-button:hover{background:linear-gradient(135deg,#
 @media(max-width:520px){.composer .photo-button{min-width:76px;height:42px;padding:0 9px;gap:5px;font-size:11px}.composer .photo-button svg{width:18px;height:18px}}
 
 
-/* Live online count beside the chat connection status */
+/* Match the home-page live counter in the chat header */
 .chat-head>div:first-child>small{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.chat-live-count{display:inline-flex;align-items:center;gap:4px;margin-left:3px;padding:3px 8px;border:1px solid #cdebdc;border-radius:999px;background:#effaf4;color:#218354;font-size:11px;font-weight:800;white-space:nowrap}
-.chat-live-count i{width:6px;height:6px;border-radius:50%;background:#22b66b;box-shadow:0 0 0 3px #22b66b20;display:inline-block}
+.chat-live-count{display:inline-flex;align-items:center;gap:5px;margin-left:3px;color:#269b70;font-size:13px;font-weight:600;white-space:nowrap}
+.chat-live-count i{display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#36c98b;box-shadow:0 0 0 3px #36c98b22;animation:liveGlow 1.6s ease-in-out infinite}
 .chat-live-count strong{font-variant-numeric:tabular-nums}
-body.dark-mode .chat-live-count{background:#203b30;border-color:#35694f;color:#a9edc5}
-@media(max-width:520px){.chat-head>div:first-child>small{gap:5px}.chat-live-count{padding:2px 7px;font-size:10px}}
+@keyframes liveGlow{0%,100%{box-shadow:0 0 0 3px #36c98b22,0 0 0 0 #36c98b00}50%{box-shadow:0 0 0 4px #36c98b30,0 0 10px 3px #36c98b80}}
+body.dark-mode .chat-live-count{color:#70e0b0}
+@media(max-width:520px){.chat-head>div:first-child>small{gap:5px}.chat-live-count{font-size:11px}}
