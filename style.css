@@ -76,3 +76,14 @@ body.dark-mode .chat-menu-divider{background:#514766}
 body.dark-mode .photo-button{background:#263e38;border-color:#3d6659;color:#b8f0d8}
 body.dark-mode .photo-button:hover{background:#315247}
 @media(max-width:520px){.photo-button{height:42px;padding:0 8px;font-size:11px}.msg .chat-photo{max-width:min(100%,260px);max-height:240px}}
+
+
+/* Premium, instantly recognizable photo-sharing button */
+.composer .photo-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:91px;height:44px;padding:0 13px;border:1px solid #c9bfff;border-radius:12px;background:linear-gradient(135deg,#7768f3 0%,#5c4bd5 100%);color:#fff;font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 5px 13px #6658e83b,inset 0 1px 0 #ffffff45;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.composer .photo-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.composer .photo-button:hover{background:linear-gradient(135deg,#887afa 0%,#6655e5 100%);transform:translateY(-2px);box-shadow:0 8px 18px #6658e84a}
+.composer .photo-button:active{transform:translateY(0);box-shadow:0 3px 8px #6658e830}
+.composer .photo-button:focus-visible{outline:3px solid #a99fff;outline-offset:3px}
+body.dark-mode .composer .photo-button{background:linear-gradient(135deg,#7464ed 0%,#5141c5 100%);border-color:#8c7ff2;color:#fff;box-shadow:0 5px 15px #0005,inset 0 1px 0 #ffffff40}
+body.dark-mode .composer .photo-button:hover{background:linear-gradient(135deg,#887afa 0%,#6655e5 100%)}
+@media(max-width:520px){.composer .photo-button{min-width:76px;height:42px;padding:0 9px;gap:5px;font-size:11px}.composer .photo-button svg{width:18px;height:18px}}
