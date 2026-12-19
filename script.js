@@ -44,13 +44,34 @@ function showMessage(text, mine = false) {
   const node = document.createElement("div");
   node.className = mine ? "msg mine" : "msg";
 
-  const content = document.createElement("span");
-  content.textContent = text;
+  if (typeof text === "string" && text.startsWith("__HOLA_IMAGE__:")) {
+    const imagePath = text.slice("__HOLA_IMAGE__:".length);
+    const image = document.createElement("img");
+    image.className = "chat-photo";
+    image.alt = "Shared photo";
+    image.loading = "lazy";
+    image.src = "";
+    db.storage.from("chat-images").createSignedUrl(imagePath, 3600).then(({ data, error }) => {
+      if (error) {
+        console.error("Could not load shared photo:", error);
+        image.alt = "Photo unavailable";
+        return;
+      }
+      image.src = data.signedUrl;
+    });
+    image.addEventListener("click", () => {
+      if (image.src) window.open(image.src, "_blank", "noopener");
+    });
+    node.appendChild(image);
+  } else {
+    const content = document.createElement("span");
+    content.textContent = text;
+    node.appendChild(content);
+  }
 
   const time = document.createElement("small");
   time.textContent = mine ? "You" : "Stranger";
-
-  node.append(content, time);
+  node.appendChild(time);
   box.appendChild(node);
   box.scrollTop = box.scrollHeight;
 }
@@ -246,6 +267,57 @@ async function sendMessage(event) {
   input.value = "";
 }
 
+async function sendPhoto(file) {
+  if (!file || !currentChat || !currentUser) return;
+  const allowed = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif"
+  };
+  const extension = allowed[file.type];
+  if (!extension) {
+    alert("Please choose a JPG, PNG, WEBP, or GIF image.");
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image size must be 5 MB or less.");
+    return;
+  }
+
+  const button = $("photoButton");
+  button.disabled = true;
+  const originalLabel = button.textContent;
+  button.textContent = "Uploading…";
+  const chatId = currentChat;
+  const path = chatId + "/" + currentUser.id + "/" + crypto.randomUUID() + "." + extension;
+  try {
+    const { error: uploadError } = await db.storage.from("chat-images").upload(path, file, {
+      contentType: file.type,
+      cacheControl: "3600",
+      upsert: false
+    });
+    if (uploadError) throw uploadError;
+
+    const { error: messageError } = await db.from("messages").insert({
+      conversation_id: chatId,
+      sender_id: currentUser.id,
+      body: "__HOLA_IMAGE__:" + path
+    });
+    if (messageError) {
+      await db.storage.from("chat-images").remove([path]);
+      throw messageError;
+    }
+  } catch (error) {
+    console.error("Photo send failed:", error);
+    alert("Could not send photo: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+    $("photoInput").value = "";
+  }
+}
+
 async function leaveChat() {
   clearInterval(messagePollTimer);
   messagePollTimer = null;
@@ -432,6 +504,8 @@ $("start").addEventListener("click", async () => {
 
 $("messageForm").addEventListener("submit", sendMessage);
 $("next").addEventListener("click", nextStranger);
+$("photoButton").addEventListener("click", () => { if (currentChat) $("photoInput").click(); });
+$("photoInput").addEventListener("change", event => { const file = event.target.files && event.target.files[0]; if (file) sendPhoto(file); });
 $("end").addEventListener("click", () => { closeChatMenu(); endChat(); });
 
 $("report").addEventListener("click", () => { closeChatMenu(); reportUser(); });
