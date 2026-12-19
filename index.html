@@ -29,7 +29,8 @@
     <section class="chat" id="chat" hidden>
       <div class="chat-head"><div><span class="pulse"></span><strong id="partner">Stranger</strong><small>Connected for a friendly chat</small></div><button id="end" class="quiet">End chat</button></div>
       <div class="messages" id="messages"><div class="empty"><div class="bubble-icon">✦</div><h3>Say hello!</h3><p>Your conversation starts here.</p></div></div>
-      <form class="composer" id="messageForm"><input id="message" maxlength="500" placeholder="Type a message..." autocomplete="off"><button class="primary" type="submit">Send</button></form>
+      <div class="emoji-picker" id="emojiPicker" hidden aria-label="Choose an emoji"></div>
+      <form class="composer" id="messageForm"><button class="emoji-toggle" id="emojiToggle" type="button" aria-label="Choose emoji" aria-expanded="false">😊</button><input id="message" maxlength="500" placeholder="Type a message..." autocomplete="off"><button class="primary" type="submit">Send</button></form>
       <div class="chat-actions"><button id="next" class="quiet">↻ Next stranger</button><button id="report" class="quiet danger">⚑ Report</button><button id="block" class="quiet danger">Block</button></div>
     </section>
     <footer>HOLA PEOPLE <span>•</span> Keep it kind. Keep it safe.</footer>
