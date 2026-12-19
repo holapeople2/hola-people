@@ -35,7 +35,7 @@ function displayMessageOnce(msg) {
   const previousScrollTop = messageBox ? messageBox.scrollTop : 0;
   const wasExisting = Boolean(existing);
   const originalParent = existing ? existing.parentNode : null;
-  const originalNextSibling = existing ? existing.nextSibling : null;
+  const originalIndex = existing && messageBox ? Array.from(messageBox.children).indexOf(existing) : -1;
 
   if (existing) existing.remove();
   seenMessageIds.add(msg.id);
@@ -46,10 +46,13 @@ function displayMessageOnce(msg) {
   // rather than appending it to the bottom of the conversation.
   if (wasExisting && messageBox) {
     const updatedNode = messageBox.querySelector('[data-msg-id="' + msg.id + '"]');
-    if (updatedNode && originalParent === messageBox) {
-      if (originalNextSibling && originalNextSibling.parentNode === messageBox) {
-        messageBox.insertBefore(updatedNode, originalNextSibling);
-      } else {
+    if (updatedNode && originalParent === messageBox && originalIndex >= 0) {
+      // Restore exact child index. This is robust even if sibling references
+      // are concurrently refreshed by realtime/polling updates.
+      const targetAtIndex = messageBox.children[originalIndex];
+      if (targetAtIndex && targetAtIndex !== updatedNode) {
+        messageBox.insertBefore(updatedNode, targetAtIndex);
+      } else if (!targetAtIndex) {
         messageBox.appendChild(updatedNode);
       }
     }
