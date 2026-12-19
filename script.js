@@ -207,7 +207,7 @@ async function nextStranger() {
   await startMatching();
 }
 
-// Clean up after a successful report or block
+// Clean up after successful report or block
 async function finishModeration() {
   clearInterval(waitingTimer);
   waitingTimer = null;
@@ -225,7 +225,7 @@ async function finishModeration() {
   clearMessages();
 }
 
-// Report current stranger
+// REPORT USER
 async function reportUser() {
   if (!currentChat) {
     return alert("There is no active chat to report.");
@@ -252,7 +252,7 @@ async function reportUser() {
   alert("Report submitted successfully. Thank you.");
 }
 
-// Block current stranger
+// BLOCK USER
 async function blockUser() {
   if (!currentChat) {
     return alert("There is no active chat to block.");
