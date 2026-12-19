@@ -70,6 +70,17 @@ async function pollChatMessages(chatId) {
   (data || []).forEach(displayMessageOnce);
 }
 
+function showStrangerLeftNotice(chatId) {
+  if (currentChat !== chatId) return;
+  const box = $("messages");
+  if (!box || box.querySelector(".stranger-left-notice")) return;
+  const notice = document.createElement("div");
+  notice.className = "chat-system-notice stranger-left-notice";
+  notice.textContent = "Stranger left the chat.";
+  box.appendChild(notice);
+  box.scrollTop = box.scrollHeight;
+}
+
 let replyTargetId = null;
 function showMessage(msg) {
   const text = msg && typeof msg === "object" ? msg.body : String(msg || "");
@@ -405,12 +416,8 @@ async function openChat(chatId) {
         filter: "id=eq." + chatId
       },
       (payload) => {
-        if (payload.new && payload.new.status !== "active" && currentChat === chatId) {
-          const notice = document.createElement("div");
-          notice.className = "chat-system-notice stranger-left-notice";
-          notice.textContent = "Stranger left the chat.";
-          $("messages").appendChild(notice);
-          $("messages").scrollTop = $("messages").scrollHeight;
+        if (payload.new && payload.new.status !== "active") {
+          showStrangerLeftNotice(chatId);
         }
       }
     )
@@ -424,8 +431,23 @@ async function openChat(chatId) {
     })
     .subscribe();
 
-  // Poll as a reliable fallback if Realtime delivery is unavailable.
-  messagePollTimer = setInterval(() => pollChatMessages(chatId), 1500);
+  // Poll messages and conversation status as a reliable fallback when Realtime
+  // doesn't deliver the stranger-left event. Only the remaining participant
+  // still has this chat open, so the person who clicked Next won't see it.
+  messagePollTimer = setInterval(async () => {
+    await pollChatMessages(chatId);
+    if (currentChat !== chatId) return;
+    const { data: statusRow, error: statusError } = await db
+      .from("conversations")
+      .select("status")
+      .eq("id", chatId)
+      .maybeSingle();
+    if (statusError) {
+      console.error("Chat status sync failed:", statusError);
+      return;
+    }
+    if (statusRow && statusRow.status !== "active") showStrangerLeftNotice(chatId);
+  }, 1500);
 }
 
 function sendTypingStatus(isTyping) {
