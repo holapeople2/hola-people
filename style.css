@@ -67,3 +67,12 @@ body.dark-mode .chat-menu #report,body.dark-mode .chat-menu #block{color:#ffb7c4
 
 .chat-menu-divider{height:1px;background:#e8eaf4;margin:4px 3px}
 body.dark-mode .chat-menu-divider{background:#514766}
+
+/* Chat photo picker and shared image messages */
+.photo-button{flex:0 0 auto;height:44px;padding:0 12px;border-radius:11px;border:1px solid #d9e9e4;background:#effaf6;color:#216b55;font-size:12px;font-weight:700;white-space:nowrap;transition:background .18s ease,transform .18s ease}
+.photo-button:hover{background:#e0f4ec;transform:translateY(-1px)}
+.photo-button:disabled{opacity:.55;cursor:wait}
+.msg .chat-photo{display:block;width:auto;max-width:min(100%,360px);max-height:300px;object-fit:contain;border-radius:10px;margin:0 0 3px;cursor:pointer}
+body.dark-mode .photo-button{background:#263e38;border-color:#3d6659;color:#b8f0d8}
+body.dark-mode .photo-button:hover{background:#315247}
+@media(max-width:520px){.photo-button{height:42px;padding:0 8px;font-size:11px}.msg .chat-photo{max-width:min(100%,260px);max-height:240px}}
