@@ -576,23 +576,26 @@ document.addEventListener("keydown", event => { if (event.key === "Escape") clos
 
 // LIGHT / DARK MODE SWITCH
 const themeToggle = document.getElementById("themeToggle");
-if (themeToggle) {
-  const savedTheme = localStorage.getItem("hola-people-theme");
-  if (savedTheme === "dark") document.body.classList.add("dark-mode");
-
-  function updateThemeButton() {
-    const dark = document.body.classList.contains("dark-mode");
+function setTheme(mode) {
+  const dark = mode === "dark";
+  document.body.classList.toggle("dark-mode", dark);
+  localStorage.setItem("hola-people-theme", dark ? "dark" : "light");
+  if (themeToggle) {
     themeToggle.textContent = dark ? "☀️ Light mode" : "🌙 Dark mode";
     themeToggle.setAttribute("aria-label", dark ? "Turn light mode on" : "Turn dark mode on");
   }
-
-  updateThemeButton();
+}
+const savedTheme = localStorage.getItem("hola-people-theme");
+if (savedTheme === "dark") document.body.classList.add("dark-mode");
+if (themeToggle) {
+  const dark = document.body.classList.contains("dark-mode");
+  themeToggle.textContent = dark ? "☀️ Light mode" : "🌙 Dark mode";
+  themeToggle.setAttribute("aria-label", dark ? "Turn light mode on" : "Turn dark mode on");
   themeToggle.addEventListener("click", () => {
-    document.body.classList.toggle("dark-mode");
-    const dark = document.body.classList.contains("dark-mode");
-    localStorage.setItem("hola-people-theme", dark ? "dark" : "light");
-    updateThemeButton();
+    setTheme(document.body.classList.contains("dark-mode") ? "light" : "dark");
   });
 }
+$("menuDarkMode")?.addEventListener("click", () => { setTheme("dark"); closeChatMenu(); });
+$("menuLightMode")?.addEventListener("click", () => { setTheme("light"); closeChatMenu(); });
 
 
