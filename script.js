@@ -27,13 +27,13 @@ let seenMessageIds = new Set();
 function displayMessageOnce(msg) {
   if (!msg || !msg.id || seenMessageIds.has(msg.id)) return;
   seenMessageIds.add(msg.id);
-  showMessage(msg.body, msg.sender_id === currentUser.id);
+  showMessage(msg);
 }
 
 async function pollChatMessages(chatId) {
   if (!currentUser || currentChat !== chatId) return;
   const { data, error } = await db.from("messages")
-    .select("id,conversation_id,sender_id,body,created_at")
+    .select("*")
     .eq("conversation_id", chatId)
     .order("created_at", { ascending: true });
   if (error) {
@@ -43,13 +43,27 @@ async function pollChatMessages(chatId) {
   (data || []).forEach(displayMessageOnce);
 }
 
-function showMessage(text, mine = false) {
+let replyTargetId = null;
+function showMessage(msg) {
+  const text = msg && typeof msg === "object" ? msg.body : String(msg || "");
+  const mine = msg && typeof msg === "object" ? msg.sender_id === currentUser.id : false;
   const box = $("messages");
   const empty = box.querySelector(".empty");
   if (empty) empty.remove();
 
   const node = document.createElement("div");
   node.className = mine ? "msg mine" : "msg";
+  if (msg && msg.id) node.dataset.msgId = msg.id;
+
+  if (msg && msg.reply_to) {
+    const quote = document.createElement("div");
+    quote.className = "msg-reply-quote";
+    quote.textContent = "↪ Replying to a message…";
+    node.appendChild(quote);
+    db.from("messages").select("body,is_unsent").eq("id", msg.reply_to).maybeSingle().then(({data}) => {
+      if (data) quote.textContent = "↪ " + (data.is_unsent ? "Message unsent" : String(data.body || "").slice(0,120));
+    });
+  }
 
   if (typeof text === "string" && text.startsWith("__HOLA_IMAGE__:")) {
     const imagePath = text.slice("__HOLA_IMAGE__:".length);
@@ -57,23 +71,99 @@ function showMessage(text, mine = false) {
     image.className = "chat-photo";
     image.alt = "Shared photo";
     image.loading = "lazy";
-    image.src = "";
-    db.storage.from("chat-images").createSignedUrl(imagePath, 3600).then(({ data, error }) => {
-      if (error) {
-        console.error("Could not load shared photo:", error);
-        image.alt = "Photo unavailable";
-        return;
-      }
+    db.storage.from("chat-images").createSignedUrl(imagePath, 3600).then(({data,error}) => {
+      if (error) { image.alt = "Photo unavailable"; return; }
       image.src = data.signedUrl;
     });
-    image.addEventListener("click", () => {
-      if (image.src) window.open(image.src, "_blank", "noopener");
-    });
+    image.addEventListener("click", () => { if (image.src) window.open(image.src, "_blank", "noopener"); });
     node.appendChild(image);
   } else {
     const content = document.createElement("span");
-    content.textContent = text;
+    content.className = "msg-body";
+    content.textContent = msg && msg.is_unsent ? "Message unsent" : text;
     node.appendChild(content);
+    if (msg && msg.edited_at && !msg.is_unsent) {
+      const edited = document.createElement("em");
+      edited.className = "msg-edited";
+      edited.textContent = " (edited)";
+      node.appendChild(edited);
+    }
+  }
+
+  if (msg && msg.reactions && typeof msg.reactions === "object") {
+    const reactions = document.createElement("div");
+    reactions.className = "msg-reactions";
+    ["❤️","😂","😮","😢","😡","👍"].forEach(emoji => {
+      const users = Array.isArray(msg.reactions[emoji]) ? msg.reactions[emoji] : [];
+      if (!users.length) return;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "reaction-chip" + (users.includes(currentUser.id) ? " selected" : "");
+      chip.textContent = emoji + " " + users.length;
+      chip.title = "React " + emoji;
+      chip.addEventListener("click", () => toggleReaction(msg.id, emoji));
+      reactions.appendChild(chip);
+    });
+    if (reactions.childElementCount) node.appendChild(reactions);
+  }
+
+  if (msg && msg.id && !msg.is_unsent) {
+    const actionsWrap = document.createElement("div");
+    actionsWrap.className = "msg-actions-wrap";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "msg-options-toggle";
+    toggle.textContent = "⋯";
+    toggle.setAttribute("aria-label","Message options");
+    const menu = document.createElement("div");
+    menu.className = "msg-options-menu";
+    menu.hidden = true;
+    toggle.addEventListener("click", event => {
+      event.stopPropagation();
+      document.querySelectorAll(".msg-options-menu").forEach(other => { if (other !== menu) other.hidden = true; });
+      menu.hidden = !menu.hidden;
+    });
+    const addAction = (label, fn) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", async event => { event.stopPropagation(); menu.hidden = true; await fn(); });
+      menu.appendChild(button);
+    };
+    addAction("Reply", () => setReplyTarget(msg));
+    addAction("Copy", async () => {
+      try { await navigator.clipboard.writeText(text.startsWith("__HOLA_IMAGE__:") ? "[Photo]" : text); alert("Copied!"); }
+      catch (_) { prompt("Copy this message:", text); }
+    });
+    addAction("React", () => {
+      const choice = prompt("Choose reaction: ❤️ Love, 😂 Funny, 😮 Wow, 😢 Sad, 😡 Angry, 👍 Like", "❤️");
+      if (["❤️","😂","😮","😢","😡","👍"].includes(choice)) return toggleReaction(msg.id, choice);
+      alert("Please enter one of: ❤️ 😂 😮 😢 😡 👍");
+    });
+    if (mine && !msg.is_unsent && !text.startsWith("__HOLA_IMAGE__:")) {
+      addAction("Edit", async () => {
+        const updated = prompt("Edit your message:", text);
+        if (updated === null || !updated.trim() || updated.trim() === text) return;
+        if (updated.trim().length > 500) return alert("Maximum 500 characters.");
+        const {error} = await db.rpc("edit_chat_message", {p_message_id:msg.id,p_body:updated.trim()});
+        if (error) return alert("Edit failed: " + error.message);
+        await pollChatMessages(currentChat);
+      });
+      addAction("Delete", async () => {
+        if (!confirm("Delete this message for yourself and the other person?")) return;
+        const {error} = await db.rpc("delete_chat_message", {p_message_id:msg.id});
+        if (error) return alert("Delete failed: " + error.message);
+        node.remove(); seenMessageIds.delete(msg.id);
+      });
+      addAction("Unsend", async () => {
+        if (!confirm("Unsend this message for everyone?")) return;
+        const {error} = await db.rpc("unsend_chat_message", {p_message_id:msg.id});
+        if (error) return alert("Unsend failed: " + error.message);
+        await pollChatMessages(currentChat);
+      });
+    }
+    actionsWrap.append(toggle,menu);
+    node.appendChild(actionsWrap);
   }
 
   const time = document.createElement("small");
@@ -81,6 +171,18 @@ function showMessage(text, mine = false) {
   node.appendChild(time);
   box.appendChild(node);
   box.scrollTop = box.scrollHeight;
+}
+function setReplyTarget(msg) {
+  replyTargetId = msg.id;
+  const input = $("message");
+  const body = msg.is_unsent ? "Message unsent" : String(msg.body || "");
+  input.placeholder = "Replying: " + body.slice(0,55);
+  input.focus();
+}
+async function toggleReaction(messageId, emoji) {
+  const {error} = await db.rpc("react_chat_message", {p_message_id:messageId,p_emoji:emoji});
+  if (error) { alert("Reaction failed: " + error.message); return; }
+  await pollChatMessages(currentChat);
 }
 
 function clearMessages() {
@@ -246,6 +348,34 @@ async function openChat(chatId) {
       },
       (payload) => {
         displayMessageOnce(payload.new);
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: "messages",
+        filter: "conversation_id=eq." + chatId
+      },
+      (payload) => {
+        const existing = document.querySelector('[data-msg-id="' + payload.new.id + '"]');
+        if (existing) existing.remove();
+        seenMessageIds.delete(payload.new.id);
+        displayMessageOnce(payload.new);
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "DELETE",
+        schema: "public",
+        table: "messages",
+        filter: "conversation_id=eq." + chatId
+      },
+      (payload) => {
+        const id = payload.old && payload.old.id;
+        if (id) { const existing = document.querySelector('[data-msg-id="' + id + '"]'); if (existing) existing.remove(); seenMessageIds.delete(id); }
       }
     )
     .subscribe();
