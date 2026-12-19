@@ -252,6 +252,7 @@ async function finishModeration() {
 
   currentChat = null;
 
+  document.body.classList.remove("chat-active");
   $("chat").hidden = true;
   $("setup").hidden = false;
   clearMessages();
@@ -398,5 +399,52 @@ if (themeToggle) {
     const dark = document.body.classList.contains("dark-mode");
     localStorage.setItem("hola-people-theme", dark ? "dark" : "light");
     updateThemeButton();
+  });
+}
+
+
+// EMOJI PICKER
+const emojiToggle = $("emojiToggle");
+const emojiPicker = $("emojiPicker");
+const messageInput = $("message");
+const emojiList = ["😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇","🙂","🙃","😉","😍","🥰","😘","😋","😎","🤩","🥳","🤗","🤔","🤭","😴","😭","😢","😡","🤬","👍","👎","👏","🙌","🙏","❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","💕","💞","💯","🔥","✨","🎉","🌹","🌸","🌍","☀️","🌙","⭐","🍀","☕","🍕","🎵","💃","🕺","🤝","👋","✌️","👌","💪","🫶","🥹","🤦","🤷","💐","🎂","🍫","🐱","🐶"];
+
+if (emojiToggle && emojiPicker && messageInput) {
+  emojiList.forEach((emoji) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = emoji;
+    button.setAttribute("aria-label", emoji);
+    button.addEventListener("click", () => {
+      const start = messageInput.selectionStart ?? messageInput.value.length;
+      const end = messageInput.selectionEnd ?? start;
+      const value = messageInput.value;
+      messageInput.value = value.slice(0, start) + emoji + value.slice(end);
+      const cursor = start + emoji.length;
+      messageInput.focus();
+      messageInput.setSelectionRange(cursor, cursor);
+      emojiPicker.hidden = true;
+      emojiToggle.setAttribute("aria-expanded", "false");
+    });
+    emojiPicker.appendChild(button);
+  });
+
+  emojiToggle.addEventListener("click", () => {
+    emojiPicker.hidden = !emojiPicker.hidden;
+    emojiToggle.setAttribute("aria-expanded", String(!emojiPicker.hidden));
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!emojiPicker.contains(event.target) && !emojiToggle.contains(event.target)) {
+      emojiPicker.hidden = true;
+      emojiToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      emojiPicker.hidden = true;
+      emojiToggle.setAttribute("aria-expanded", "false");
+    }
   });
 }
