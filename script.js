@@ -12,6 +12,9 @@ let chatChannel = null;
 let waitingTimer = null;
 let isWaiting = false;
 let presenceChannel = null;
+let friendRequestChannel = null;
+let notificationAudioContext = null;
+const seenFriendRequestIds = new Set();
 let partnerUserId = null;
 let friendsRefreshTimer = null;
 let messagePollTimer = null;
@@ -434,6 +437,7 @@ async function initialize() {
     $("partner").textContent = "Connecting...";
 
     await connect();
+    setupFriendRequestNotifications();
 
     $("start").disabled = false;
     $("partner").textContent = "Ready to chat";
@@ -532,6 +536,97 @@ document.addEventListener("click", (event) => {
   if (chatMenu && !chatMenu.contains(event.target) && !chatMenuToggle.contains(event.target)) closeChatMenu();
 });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeChatMenu(); });
+
+// FRIEND REQUEST LIVE NOTIFICATIONS
+function unlockNotificationAudio() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!notificationAudioContext) notificationAudioContext = new AudioContextClass();
+    if (notificationAudioContext.state === "suspended") notificationAudioContext.resume();
+  } catch (error) {
+    console.warn("Notification sound is unavailable:", error);
+  }
+}
+
+function playFriendRequestSound() {
+  try {
+    unlockNotificationAudio();
+    if (!notificationAudioContext || notificationAudioContext.state !== "running") return;
+    const ctx = notificationAudioContext;
+    [0, 0.16].forEach((delay, index) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = index === 0 ? 880 : 1175;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.13, ctx.currentTime + delay + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + 0.2);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(ctx.currentTime + delay);
+      oscillator.stop(ctx.currentTime + delay + 0.22);
+    });
+  } catch (error) {
+    console.warn("Could not play friend request sound:", error);
+  }
+}
+
+let friendToastTimer = null;
+function showFriendRequestNotification(senderName, requestId) {
+  const toast = $("friendRequestToast");
+  const message = $("friendRequestToastText");
+  if (!toast || !message) return;
+  message.textContent = senderName + " sent you a friend request.";
+  toast.hidden = false;
+  toast.classList.remove("toast-visible");
+  requestAnimationFrame(() => toast.classList.add("toast-visible"));
+  clearTimeout(friendToastTimer);
+  friendToastTimer = setTimeout(() => {
+    toast.classList.remove("toast-visible");
+    setTimeout(() => { toast.hidden = true; }, 250);
+  }, 6500);
+  playFriendRequestSound();
+
+  if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+    const notice = new Notification("HOLA PEOPLE — New friend request", {
+      body: senderName + " sent you a friend request.",
+      tag: "friend-request-" + requestId
+    });
+    notice.onclick = () => {
+      window.focus();
+      $("friendsPanel") && showFriends();
+      notice.close();
+    };
+  }
+}
+
+async function handleIncomingFriendRequest(request) {
+  if (!request || !request.id || seenFriendRequestIds.has(request.id)) return;
+  seenFriendRequestIds.add(request.id);
+  const { data: profile } = await db.from("profiles")
+    .select("nickname")
+    .eq("user_id", request.sender_id)
+    .maybeSingle();
+  showFriendRequestNotification(profile && profile.nickname ? profile.nickname : "A HOLA member", request.id);
+  if (friendsPanel && !friendsPanel.hidden) await loadFriends();
+}
+
+function setupFriendRequestNotifications() {
+  if (!db || !currentUser || friendRequestChannel) return;
+  friendRequestChannel = db.channel("friend-requests-" + currentUser.id)
+    .on("postgres_changes", {
+      event: "INSERT",
+      schema: "public",
+      table: "friend_requests",
+      filter: "recipient_id=eq." + currentUser.id
+    }, payload => handleIncomingFriendRequest(payload.new))
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.error("Friend request notifications connection:", status);
+      }
+    });
+}
 
 // FRIEND REQUESTS AND FRIEND LIST
 const friendsPanel = $("friendsPanel");
@@ -648,6 +743,8 @@ $("homeFriends")?.addEventListener("click", showFriends);
 $("chatFriends")?.addEventListener("click", showFriends);
 $("friendsClose")?.addEventListener("click", closeFriendsPanel);
 $("addFriend")?.addEventListener("click", sendFriendRequest);
+$("friendToastClose")?.addEventListener("click", () => { const toast = $("friendRequestToast"); toast.classList.remove("toast-visible"); setTimeout(() => { toast.hidden = true; }, 250); });
+document.addEventListener("click", unlockNotificationAudio, { once: true });
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeFriendsPanel(); });
 
 // LIGHT / DARK MODE SWITCH
