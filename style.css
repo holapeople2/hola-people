@@ -35,3 +35,13 @@ body.dark-mode .header-tools #homeFriends,body.dark-mode .chat-head-actions #cha
 /* Prevent accidental line-through or background decoration on chat text */
 .msg,.msg span,.msg small,.composer input{ text-decoration:none!important; text-decoration-line:none!important; background-image:none!important; text-shadow:none!important; }
 .msg span{display:inline;background-color:transparent!important;box-shadow:none!important;border:0!important; }
+
+
+/* Place Next Stranger where the emoji shortcut used to be */
+.emoji-toggle,.emoji-picker{display:none!important}
+.composer{gap:10px}
+.next-button{flex:0 0 auto;height:44px;padding:0 14px;border-radius:11px;border:1px solid #e2def7;background:linear-gradient(180deg,#f8f7ff,#eeecff);color:#5144c9;font-size:12px;font-weight:700;white-space:nowrap;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.next-button:hover{transform:translateY(-1px);background:#e8e4ff;box-shadow:0 4px 12px #5144c91c}
+body.dark-mode .next-button{background:linear-gradient(180deg,#39334d,#302a43);border-color:#514766;color:#e6ddff}
+body.dark-mode .next-button:hover{background:#443b5c}
+@media(max-width:520px){.composer{gap:7px}.next-button{height:42px;padding:0 9px;font-size:11px}.composer .primary{padding:0 13px}}
