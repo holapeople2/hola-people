@@ -153,3 +153,11 @@ body.dark-mode .msg-quickbar .msg-quick-reply{border-color:#514766;color:#70e0b0
 /* Keep quick reaction toolbar inside the viewport on both sides */
 .msg:not(.mine) .msg-quickbar{left:0;right:auto;max-width:calc(100vw - 32px);box-sizing:border-box}
 .msg.mine .msg-quickbar{left:auto;right:0;max-width:calc(100vw - 32px);box-sizing:border-box}
+
+/* Trial: center the active chat column like Two Strangers */
+body.chat-active .chat-head{width:min(100%,710px);margin:0 auto;box-sizing:border-box}
+body.chat-active .messages{padding-left:max(22px,calc((100vw - 710px)/2));padding-right:max(22px,calc((100vw - 710px)/2));box-sizing:border-box}
+body.chat-active .typing-indicator{width:min(100%,710px);margin:0 auto;box-sizing:border-box}
+body.chat-active .composer{width:min(100%,710px);margin:0 auto;box-sizing:border-box}
+body.chat-active .chat-actions{width:min(100%,710px);margin:0 auto;box-sizing:border-box}
+@media(max-width:520px){body.chat-active .chat-head,body.chat-active .typing-indicator,body.chat-active .composer,body.chat-active .chat-actions{width:100%}body.chat-active .messages{padding-left:16px;padding-right:16px}}
