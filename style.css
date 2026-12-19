@@ -64,3 +64,6 @@ body.dark-mode .chat-menu button{color:#eee8ff}
 body.dark-mode .chat-menu button:hover{background:#403750}
 body.dark-mode .chat-menu #report,body.dark-mode .chat-menu #block{color:#ffb7c4}
 @media(max-width:520px){.chat-head-actions{gap:6px}.chat-menu{min-width:142px}}
+
+.chat-menu-divider{height:1px;background:#e8eaf4;margin:4px 3px}
+body.dark-mode .chat-menu-divider{background:#514766}
