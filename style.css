@@ -168,3 +168,8 @@ body.chat-active .messages::before{content:"";position:absolute;top:0;bottom:0;l
 body.chat-active .messages{transition:background-color .45s ease,padding .45s ease}
 body.dark-mode.chat-active .messages::before{border-left-color:rgba(190,175,230,.10);border-right-color:rgba(190,175,230,.10);box-shadow:inset 1px 0 0 rgba(255,255,255,.012),inset -1px 0 0 rgba(255,255,255,.012)}
 @media(max-width:520px){body.chat-active .messages::before{width:100%;border-left-color:rgba(150,190,175,.08);border-right-color:rgba(150,190,175,.08)}}
+
+/* Chat system notice when the stranger disconnects */
+.chat-system-notice{width:100%;text-align:center;margin:12px auto;padding:7px 12px;font-size:13px;box-sizing:border-box}
+.stranger-left-notice{color:#e05252;opacity:.9;animation:strangerNoticeFade .35s ease both}
+@keyframes strangerNoticeFade{from{opacity:0;transform:translateY(4px)}to{opacity:.9;transform:translateY(0)}}
