@@ -12,6 +12,8 @@ let chatChannel = null;
 let waitingTimer = null;
 let isWaiting = false;
 let presenceChannel = null;
+let partnerUserId = null;
+let friendsRefreshTimer = null;
 
 function showMessage(text, mine = false) {
   const box = $("messages");
@@ -141,6 +143,21 @@ async function openChat(chatId) {
   $("partner").textContent = "Stranger";
   clearMessages();
 
+  const { data: conversation, error: conversationError } = await db
+    .from("conversations")
+    .select("user_a,user_b")
+    .eq("id", chatId)
+    .single();
+
+  if (conversationError) {
+    console.error("Could not load chat participants:", conversationError);
+    partnerUserId = null;
+  } else {
+    partnerUserId = conversation.user_a === currentUser.id ? conversation.user_b : conversation.user_a;
+  }
+  const addFriendButton = $("addFriend");
+  if (addFriendButton) addFriendButton.disabled = !partnerUserId;
+
   const { data, error } = await db
     .from("messages")
     .select("*")
@@ -222,6 +239,7 @@ async function leaveChat() {
   }
 
   currentChat = null;
+  partnerUserId = null;
 }
 
 async function endChat() {
@@ -251,6 +269,7 @@ async function finishModeration() {
   }
 
   currentChat = null;
+  partnerUserId = null;
 
   document.body.classList.remove("chat-active");
   $("chat").hidden = true;
@@ -368,6 +387,19 @@ $("start").addEventListener("click", async () => {
     return alert("Please wait for the connection to finish.");
   }
 
+  const profileName = $("nickname").value.trim();
+  if (profileName) {
+    const { error: profileError } = await db.from("profiles").upsert({
+      user_id: currentUser.id,
+      nickname: profileName,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (profileError) {
+      console.error("Profile save failed:", profileError);
+      alert("Could not save your nickname: " + profileError.message);
+      return;
+    }
+  }
   await startMatching();
 });
 
@@ -380,6 +412,122 @@ $("block").addEventListener("click", blockUser);
 
 initialize();
 
+// FRIEND REQUESTS AND FRIEND LIST
+const friendsPanel = $("friendsPanel");
+const friendsContent = $("friendsContent");
+
+function closeFriendsPanel() {
+  if (friendsPanel) friendsPanel.hidden = true;
+}
+
+async function loadFriends() {
+  if (!currentUser || !friendsContent) return;
+  friendsContent.innerHTML = '<p class="friends-loading">Loading friends...</p>';
+  const { data: requests, error } = await db.from("friend_requests")
+    .select("id,sender_id,recipient_id,status,created_at")
+    .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    friendsContent.innerHTML = '<p class="friends-empty">Friend feature setup is not complete yet. Please try again later.</p>';
+    console.error("Friend list load failed:", error);
+    return;
+  }
+
+  const rows = requests || [];
+  const ids = [...new Set(rows.map(r => r.sender_id === currentUser.id ? r.recipient_id : r.sender_id))];
+  let profiles = [];
+  if (ids.length) {
+    const result = await db.from("profiles").select("user_id,nickname").in("user_id", ids);
+    if (!result.error) profiles = result.data || [];
+  }
+  const names = Object.fromEntries(profiles.map(p => [p.user_id, p.nickname]));
+  const incoming = rows.filter(r => r.recipient_id === currentUser.id && r.status === "pending");
+  const outgoing = rows.filter(r => r.sender_id === currentUser.id && r.status === "pending");
+  const friends = rows.filter(r => r.status === "accepted");
+
+  const section = (title, items, type) => {
+    let out = '<div class="friends-section-title">' + title + '</div>';
+    if (!items.length) return out + '<p class="friends-empty">Nothing here yet.</p>';
+    items.forEach(r => {
+      const other = r.sender_id === currentUser.id ? r.recipient_id : r.sender_id;
+      const name = escapeFriendName(names[other] || "HOLA member");
+      let actions = '';
+      if (type === 'incoming') actions = '<div class="friend-actions"><button class="accept-friend" data-friend-action="accepted" data-id="' + r.id + '">Accept</button><button class="decline-friend" data-friend-action="declined" data-id="' + r.id + '">Decline</button></div>';
+      if (type === 'outgoing') actions = '<span class="friend-status">Request sent</span>';
+      out += '<div class="friend-row"><div><div class="friend-name">' + name + '</div><div class="friend-status">' + (type === 'friends' ? 'Friend' : type === 'incoming' ? 'Wants to be your friend' : 'Waiting for response') + '</div></div>' + actions + '</div>';
+    });
+    return out;
+  };
+
+  friendsContent.innerHTML =
+    section("Friend Requests", incoming, "incoming") +
+    section("Sent Requests", outgoing, "outgoing") +
+    section("My Friends", friends, "friends");
+
+  friendsContent.querySelectorAll("[data-friend-action]").forEach(button => {
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      const { error: updateError } = await db.from("friend_requests")
+        .update({ status: button.dataset.friendAction, updated_at: new Date().toISOString() })
+        .eq("id", button.dataset.id);
+      if (updateError) {
+        alert("Could not update request: " + updateError.message);
+        button.disabled = false;
+        return;
+      }
+      await loadFriends();
+    });
+  });
+}
+
+function escapeFriendName(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+async function showFriends() {
+  if (!friendsPanel) return;
+  friendsPanel.hidden = false;
+  await loadFriends();
+}
+
+async function sendFriendRequest() {
+  if (!partnerUserId || !currentUser || !currentChat) return;
+  const button = $("addFriend");
+  button.disabled = true;
+  const { data: existing, error: lookupError } = await db.from("friend_requests")
+    .select("id,status,sender_id,recipient_id")
+    .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${partnerUserId}),and(sender_id.eq.${partnerUserId},recipient_id.eq.${currentUser.id})`);
+  if (lookupError) {
+    alert("Friend request could not be checked: " + lookupError.message);
+    button.disabled = false;
+    return;
+  }
+  const prior = (existing || []).find(r => r.status === "accepted" || r.status === "pending");
+  if (prior) {
+    alert(prior.status === "accepted" ? "You are already friends." : "A friend request is already pending.");
+    button.disabled = false;
+    return;
+  }
+  const { error } = await db.from("friend_requests").insert({
+    sender_id: currentUser.id,
+    recipient_id: partnerUserId,
+    status: "pending"
+  });
+  if (error) {
+    alert("Friend request failed: " + error.message);
+    button.disabled = false;
+    return;
+  }
+  button.textContent = "✓ Request Sent";
+  alert("Friend request sent!");
+}
+
+$("homeFriends")?.addEventListener("click", showFriends);
+$("chatFriends")?.addEventListener("click", showFriends);
+$("friendsClose")?.addEventListener("click", closeFriendsPanel);
+$("addFriend")?.addEventListener("click", sendFriendRequest);
+document.addEventListener("keydown", event => { if (event.key === "Escape") closeFriendsPanel(); });
 
 // LIGHT / DARK MODE SWITCH
 const themeToggle = document.getElementById("themeToggle");
