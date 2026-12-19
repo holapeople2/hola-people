@@ -10,7 +10,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="HOLA PEOPLE home"><img src="logo.svg" alt="" class="brand-logo"><span>HOLA <b>PEOPLE</b></span></a>
-    <div class="header-tools"><span class="online"><i></i> A world of people awaits</span><span class="live-count" aria-live="polite"><i></i><strong id="onlineCount">0</strong> online now</span><button id="themeToggle" class="theme-toggle" type="button" aria-label="Turn dark mode on">🌙 Dark mode</button></div>
+    <div class="header-tools"><button id="homeFriends" class="friends-open quiet" type="button">👥 Friends</button><span class="online"><i></i> A world of people awaits</span><span class="live-count" aria-live="polite"><i></i><strong id="onlineCount">0</strong> online now</span><button id="themeToggle" class="theme-toggle" type="button" aria-label="Turn dark mode on">🌙 Dark mode</button></div>
   </header>
   <main class="shell">
     <section class="hero">
@@ -27,12 +27,13 @@
       </div>
     </section>
     <section class="chat" id="chat" hidden>
-      <div class="chat-head"><div><span class="pulse"></span><strong id="partner">Stranger</strong><small>Connected for a friendly chat</small></div><button id="end" class="quiet">End chat</button></div>
+      <div class="chat-head"><div><span class="pulse"></span><strong id="partner">Stranger</strong><small>Connected for a friendly chat</small></div><div class="chat-head-actions"><button id="chatFriends" class="quiet" type="button">👥 Friends</button><button id="addFriend" class="quiet add-friend" type="button">＋ Add Friend</button><button id="end" class="quiet">End chat</button></div></div>
       <div class="messages" id="messages"><div class="empty"><div class="bubble-icon">✦</div><h3>Say hello!</h3><p>Your conversation starts here.</p></div></div>
       <div class="emoji-picker" id="emojiPicker" hidden aria-label="Choose an emoji"></div>
       <form class="composer" id="messageForm"><button class="emoji-toggle" id="emojiToggle" type="button" aria-label="Choose emoji" aria-expanded="false">😊</button><input id="message" maxlength="500" placeholder="Type a message..." autocomplete="off"><button class="primary" type="submit">Send</button></form>
       <div class="chat-actions"><button id="next" class="quiet">↻ Next stranger</button><button id="report" class="quiet danger">⚑ Report</button><button id="block" class="quiet danger">Block</button></div>
     </section>
+    <section class="friends-panel" id="friendsPanel" hidden aria-label="Friends"><div class="friends-panel-head"><h2>My Friends</h2><button id="friendsClose" class="quiet" type="button">✕</button></div><div id="friendsContent"><p class="friends-loading">Loading friends...</p></div></section>
     <footer>HOLA PEOPLE <span>•</span> Keep it kind. Keep it safe.</footer>
   </main>
   <script src="script.js"></script>
