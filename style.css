@@ -49,3 +49,24 @@ body.dark-mode .theme-toggle:hover{background:#403750}
 .live-count strong{font-variant-numeric:tabular-nums}
 body.dark-mode .live-count{color:#70e0b0}
 @media(max-width:520px){.header-tools{gap:10px}.live-count{font-size:11px}}
+
+
+/* Full-screen chat view */
+.chat[hidden]{display:none!important}
+body.chat-active{overflow:hidden}
+body.chat-active .topbar,
+body.chat-active .hero,
+body.chat-active footer{display:none!important}
+body.chat-active .shell{width:100%;max-width:none;height:100vh;height:100dvh;margin:0;padding:0}
+body.chat-active .chat{position:fixed;inset:0;z-index:1000;width:100%;max-width:none;height:100vh;height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;overflow:hidden}
+body.chat-active .chat-head{flex:0 0 auto;padding:18px 22px}
+body.chat-active .messages{flex:1 1 auto;height:auto;min-height:0;overflow-y:auto}
+body.chat-active .composer{flex:0 0 auto;padding:14px max(15px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left))}
+body.chat-active .chat-actions{flex:0 0 auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+body.dark-mode.chat-active .chat{background:#201d2b}
+@media(max-width:520px){
+  body.chat-active .chat-head{padding:14px 16px}
+  body.chat-active .messages{padding:16px}
+  body.chat-active .chat-actions{gap:7px;padding-left:8px;padding-right:8px}
+  body.chat-active .chat-actions button{padding:9px 10px;font-size:12px}
+}
