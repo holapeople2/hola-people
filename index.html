@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HOLA PEOPLE — Meet someone new</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#"><span class="brand-mark">H</span> HOLA <b>PEOPLE</b></a><span class="online"><i></i> A world of people awaits</span></header>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">🌍 RANDOM TEXT CHAT</div>
+      <h1>Say hola to<br><span>someone new.</span></h1>
+      <p>Meet people from around the world. One conversation at a time.</p>
+      <div class="panel" id="setup">
+        <label for="nickname">Your nickname</label><input id="nickname" maxlength="24" placeholder="What should we call you?">
+        <label for="age">Your age</label><input id="age" type="number" min="18" max="120" placeholder="18+ only">
+        <label for="gender">I am</label><select id="gender"><option value="">Choose gender</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select>
+        <label class="check"><input id="adult" type="checkbox"> I confirm I am 18 years or older.</label>
+        <button id="start" class="primary">Start chatting <span>→</span></button>
+        <p class="fine">By continuing, you agree to be respectful. Do not share personal or sensitive information.</p>
+      </div>
+    </section>
+    <section class="chat" id="chat" hidden>
+      <div class="chat-head"><div><span class="pulse"></span><strong id="partner">Stranger</strong><small>Connected for a friendly chat</small></div><button id="end" class="quiet">End chat</button></div>
+      <div class="messages" id="messages"><div class="empty"><div class="bubble-icon">✦</div><h3>Say hello!</h3><p>Your conversation starts here.</p></div></div>
+      <form class="composer" id="messageForm"><input id="message" maxlength="500" placeholder="Type a message..." autocomplete="off"><button class="primary" type="submit">Send</button></form>
+      <div class="chat-actions"><button id="next" class="quiet">↻ Next stranger</button><button id="report" class="quiet danger">⚑ Report</button><button id="block" class="quiet danger">Block</button></div>
+    </section>
+    <footer>HOLA PEOPLE <span>•</span> Keep it kind. Keep it safe.</footer>
+  </main>
+  <script src="script.js"></script>
+</body></html>
