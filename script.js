@@ -44,10 +44,18 @@ async function connect() {
 
   db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const { data, error } = await db.auth.signInAnonymously();
-  if (error) throw error;
+  // Reuse the saved anonymous session when this visitor has already signed in.
+  // Only create a new anonymous account when no valid session exists.
+  const { data: sessionData, error: sessionError } = await db.auth.getSession();
+  if (sessionError) throw sessionError;
 
-  currentUser = data.user;
+  if (sessionData.session && sessionData.session.user) {
+    currentUser = sessionData.session.user;
+  } else {
+    const { data, error } = await db.auth.signInAnonymously();
+    if (error) throw error;
+    currentUser = data.user;
+  }
 
   // Track each active browser tab with Supabase Realtime Presence.
   presenceChannel = db.channel("hola-people-live-presence", {
