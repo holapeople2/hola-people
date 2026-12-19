@@ -14,6 +14,27 @@ let isWaiting = false;
 let presenceChannel = null;
 let partnerUserId = null;
 let friendsRefreshTimer = null;
+let messagePollTimer = null;
+let seenMessageIds = new Set();
+
+function displayMessageOnce(msg) {
+  if (!msg || !msg.id || seenMessageIds.has(msg.id)) return;
+  seenMessageIds.add(msg.id);
+  showMessage(msg.body, msg.sender_id === currentUser.id);
+}
+
+async function pollChatMessages(chatId) {
+  if (!currentUser || currentChat !== chatId) return;
+  const { data, error } = await db.from("messages")
+    .select("id,conversation_id,sender_id,body,created_at")
+    .eq("conversation_id", chatId)
+    .order("created_at", { ascending: true });
+  if (error) {
+    console.error("Message sync failed:", error);
+    return;
+  }
+  (data || []).forEach(displayMessageOnce);
+}
 
 function showMessage(text, mine = false) {
   const box = $("messages");
@@ -139,6 +160,9 @@ async function openChat(chatId) {
   waitingTimer = null;
   isWaiting = false;
   currentChat = chatId;
+  clearInterval(messagePollTimer);
+  messagePollTimer = null;
+  seenMessageIds = new Set();
 
   $("partner").textContent = "Stranger";
   clearMessages();
@@ -169,9 +193,7 @@ async function openChat(chatId) {
     return;
   }
 
-  (data || []).forEach((msg) => {
-    showMessage(msg.body, msg.sender_id === currentUser.id);
-  });
+  (data || []).forEach(displayMessageOnce);
 
   if (chatChannel) {
     await db.removeChannel(chatChannel);
@@ -188,11 +210,13 @@ async function openChat(chatId) {
         filter: "conversation_id=eq." + chatId
       },
       (payload) => {
-        const msg = payload.new;
-        showMessage(msg.body, msg.sender_id === currentUser.id);
+        displayMessageOnce(payload.new);
       }
     )
     .subscribe();
+
+  // Poll as a reliable fallback if Realtime delivery is unavailable.
+  messagePollTimer = setInterval(() => pollChatMessages(chatId), 1500);
 }
 
 async function sendMessage(event) {
@@ -223,6 +247,9 @@ async function sendMessage(event) {
 }
 
 async function leaveChat() {
+  clearInterval(messagePollTimer);
+  messagePollTimer = null;
+  seenMessageIds = new Set();
   clearInterval(waitingTimer);
   waitingTimer = null;
   isWaiting = false;
