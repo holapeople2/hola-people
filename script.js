@@ -722,6 +722,7 @@ $("message").addEventListener("input", () => {
 $("next").addEventListener("click", nextStranger);
 $("photoButton").addEventListener("click", () => { if (currentChat) $("photoInput").click(); });
 $("photoInput").addEventListener("change", event => { const file = event.target.files && event.target.files[0]; if (file) sendPhoto(file); });
+$("backHome")?.addEventListener("click", () => { closeChatMenu(); endChat(); });
 $("end").addEventListener("click", () => { closeChatMenu(); endChat(); });
 
 $("report").addEventListener("click", () => { closeChatMenu(); reportUser(); });
