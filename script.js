@@ -11,6 +11,7 @@ let currentChat = null;
 let chatChannel = null;
 let waitingTimer = null;
 let isWaiting = false;
+let presenceChannel = null;
 
 function showMessage(text, mine = false) {
   const box = $("messages");
@@ -47,6 +48,26 @@ async function connect() {
   if (error) throw error;
 
   currentUser = data.user;
+
+  // Track each active browser tab with Supabase Realtime Presence.
+  presenceChannel = db.channel("hola-people-live-presence", {
+    config: { presence: { key: currentUser.id + "-" + crypto.randomUUID() } }
+  });
+  presenceChannel
+    .on("presence", { event: "sync" }, () => {
+      const count = Object.keys(presenceChannel.presenceState()).length;
+      const counter = $("onlineCount");
+      if (counter) counter.textContent = String(count);
+    })
+    .subscribe(async (status) => {
+      if (status === "SUBSCRIBED") {
+        const { error: presenceError } = await presenceChannel.track({
+          user_id: currentUser.id,
+          online_at: new Date().toISOString()
+        });
+        if (presenceError) console.error("Presence tracking failed:", presenceError);
+      }
+    });
 }
 
 async function startMatching() {
