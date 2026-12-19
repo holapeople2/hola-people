@@ -325,3 +325,25 @@ $("report").addEventListener("click", reportUser);
 $("block").addEventListener("click", blockUser);
 
 initialize();
+
+
+// LIGHT / DARK MODE SWITCH
+const themeToggle = document.getElementById("themeToggle");
+if (themeToggle) {
+  const savedTheme = localStorage.getItem("hola-people-theme");
+  if (savedTheme === "dark") document.body.classList.add("dark-mode");
+
+  function updateThemeButton() {
+    const dark = document.body.classList.contains("dark-mode");
+    themeToggle.textContent = dark ? "☀️ Light mode" : "🌙 Dark mode";
+    themeToggle.setAttribute("aria-label", dark ? "Turn light mode on" : "Turn dark mode on");
+  }
+
+  updateThemeButton();
+  themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark-mode");
+    const dark = document.body.classList.contains("dark-mode");
+    localStorage.setItem("hola-people-theme", dark ? "dark" : "light");
+    updateThemeButton();
+  });
+}
