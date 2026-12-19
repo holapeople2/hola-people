@@ -137,3 +137,15 @@ body.dark-mode .reaction-chip{background:#302b40;color:#eee8ff;border-color:#514
 body.dark-mode .reaction-chip.selected{background:#514477;border-color:#a99aff}
 body.dark-mode .msg-reply-quote{background:#ffffff12}
 @media(max-width:520px){.msg-options-menu{min-width:120px}.msg-options-menu button{padding:9px 10px}}
+
+/* Messenger-style quick reaction/reply bar */
+.msg-quickbar{position:absolute;z-index:12;top:-42px;right:0;display:flex;align-items:center;gap:3px;padding:5px 7px;border:1px solid #e5e2ef;border-radius:999px;background:#fff;box-shadow:0 6px 20px #17132d20;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .14s ease,transform .14s ease,visibility .14s ease;white-space:nowrap}
+.msg.mine .msg-quickbar{right:0}
+.msg:hover .msg-quickbar,.msg:focus-within .msg-quickbar,.msg-quickbar.quickbar-open{opacity:1;visibility:visible;transform:translateY(0)}
+.msg-quickbar button{display:grid;place-items:center;min-width:30px;height:30px;padding:0;border-radius:50%;background:transparent;color:inherit;font-size:19px;line-height:1}
+.msg-quickbar button:hover{background:#f0edff;transform:scale(1.12)}
+.msg-quickbar .msg-quick-reply{border-left:1px solid #e5e2ef;border-radius:0 999px 999px 0;padding-left:7px;color:#269b70;font-size:20px}
+body.dark-mode .msg-quickbar{background:#242033;border-color:#514766;box-shadow:0 6px 20px #0006}
+body.dark-mode .msg-quickbar button:hover{background:#403750}
+body.dark-mode .msg-quickbar .msg-quick-reply{border-color:#514766;color:#70e0b0}
+@media(hover:none){.msg-quickbar{opacity:0;visibility:hidden}.msg-quickbar.quickbar-open{opacity:1;visibility:visible}}
