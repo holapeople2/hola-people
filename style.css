@@ -84,3 +84,31 @@ body.dark-mode .emoji-picker{background:#242033;border-color:#514766}
 body.dark-mode .emoji-picker button:hover{background:#403750}
 body.dark-mode .emoji-toggle{background:#353044;color:#f1eaff}
 @media(max-width:520px){.emoji-picker{grid-template-columns:repeat(7,1fr);max-height:175px}.emoji-toggle{flex-basis:42px;width:42px;height:42px}}
+
+
+/* Friend requests and friends list */
+.chat-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.add-friend{background:#e9f8f0;color:#218354}
+.friends-open{white-space:nowrap}
+.friends-panel{position:fixed;z-index:1500;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 28px));max-height:min(75vh,650px);overflow:auto;background:#fff;color:#17213b;border:1px solid #e8eaf4;border-radius:18px;padding:18px;box-shadow:0 22px 80px #11182745}
+.friends-panel[hidden]{display:none!important}
+.friends-panel-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8eaf4;padding-bottom:10px;margin-bottom:12px}
+.friends-panel-head h2{font:700 20px Manrope,sans-serif;margin:0}
+.friend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eeeef5}
+.friend-row:last-child{border-bottom:0}
+.friend-name{font-weight:700;overflow-wrap:anywhere}
+.friend-status{font-size:11px;color:#7a849b;margin-top:3px}
+.friend-actions{display:flex;gap:6px;flex-shrink:0}
+.friend-actions button{padding:8px 10px;border-radius:8px;background:#f1efff;color:#5144c9}
+.friend-actions .accept-friend{background:#e9f8f0;color:#218354}
+.friend-actions .decline-friend{background:#fff0f2;color:#bd4b60}
+.friends-section-title{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#7a849b;font-weight:700;margin:14px 0 4px}
+.friends-empty,.friends-loading{color:#7a849b;font-size:13px;padding:10px 0}
+body.dark-mode .friends-panel{background:#201d2b;color:#f4f1ff;border-color:#393347}
+body.dark-mode .friends-panel-head{border-color:#393347}
+body.dark-mode .friend-row{border-color:#393347}
+body.dark-mode .friend-status,body.dark-mode .friends-empty,body.dark-mode .friends-loading,body.dark-mode .friends-section-title{color:#b8b1ca}
+body.dark-mode .friend-actions button{background:#353044;color:#eee8ff}
+body.dark-mode .friend-actions .accept-friend{background:#214637;color:#9ce4bd}
+body.dark-mode .friend-actions .decline-friend{background:#482b3b;color:#ffb7c4}
+@media(max-width:520px){.chat-head-actions{gap:5px}.chat-head-actions button{font-size:11px;padding:8px}.friends-open{font-size:11px;padding:8px}}
