@@ -157,62 +157,7 @@ function showMessage(msg) {
       if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
     }));
 
-    const actionsWrap = document.createElement("div");
-    actionsWrap.className = "msg-actions-wrap";
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "msg-options-toggle";
-    toggle.textContent = "⋯";
-    toggle.setAttribute("aria-label","Message options");
-    const menu = document.createElement("div");
-    menu.className = "msg-options-menu";
-    menu.hidden = true;
-    toggle.addEventListener("click", event => {
-      event.stopPropagation();
-      document.querySelectorAll(".msg-options-menu").forEach(other => { if (other !== menu) other.hidden = true; });
-      menu.hidden = !menu.hidden;
-    });
-    const addAction = (label, fn) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = label;
-      button.addEventListener("click", async event => { event.stopPropagation(); menu.hidden = true; await fn(); });
-      menu.appendChild(button);
-    };
-    addAction("Reply", () => setReplyTarget(msg));
-    addAction("Copy", async () => {
-      try { await navigator.clipboard.writeText(text.startsWith("__HOLA_IMAGE__:") ? "[Photo]" : text); alert("Copied!"); }
-      catch (_) { prompt("Copy this message:", text); }
-    });
-    addAction("React", () => {
-      const choice = prompt("Choose reaction: ❤️ Love, 😂 Funny, 😮 Wow, 😢 Sad, 😡 Angry, 👍 Like", "❤️");
-      if (["❤️","😂","😮","😢","😡","👍"].includes(choice)) return toggleReaction(msg.id, choice);
-      alert("Please enter one of: ❤️ 😂 😮 😢 😡 👍");
-    });
-    if (mine && !msg.is_unsent && !text.startsWith("__HOLA_IMAGE__:")) {
-      addAction("Edit", async () => {
-        const updated = prompt("Edit your message:", text);
-        if (updated === null || !updated.trim() || updated.trim() === text) return;
-        if (updated.trim().length > 500) return alert("Maximum 500 characters.");
-        const {error} = await db.rpc("edit_chat_message", {p_message_id:msg.id,p_body:updated.trim()});
-        if (error) return alert("Edit failed: " + error.message);
-        await pollChatMessages(currentChat);
-      });
-      addAction("Delete", async () => {
-        if (!confirm("Delete this message for yourself and the other person?")) return;
-        const {error} = await db.rpc("delete_chat_message", {p_message_id:msg.id});
-        if (error) return alert("Delete failed: " + error.message);
-        node.remove(); seenMessageIds.delete(msg.id);
-      });
-      addAction("Unsend", async () => {
-        if (!confirm("Unsend this message for everyone?")) return;
-        const {error} = await db.rpc("unsend_chat_message", {p_message_id:msg.id});
-        if (error) return alert("Unsend failed: " + error.message);
-        await pollChatMessages(currentChat);
-      });
-    }
-    actionsWrap.append(toggle,menu);
-    node.appendChild(actionsWrap);
+
   }
 
   const time = document.createElement("small");
