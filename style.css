@@ -161,3 +161,10 @@ body.chat-active .typing-indicator{width:min(100%,710px);margin:0 auto;box-sizin
 body.chat-active .composer{width:min(100%,710px);margin:0 auto;box-sizing:border-box}
 body.chat-active .chat-actions{width:min(100%,710px);margin:0 auto;box-sizing:border-box}
 @media(max-width:520px){body.chat-active .chat-head,body.chat-active .typing-indicator,body.chat-active .composer,body.chat-active .chat-actions{width:100%}body.chat-active .messages{padding-left:16px;padding-right:16px}}
+
+/* Soft subtle side borders around the centered chat conversation area */
+body.chat-active .messages{position:relative;isolation:isolate}
+body.chat-active .messages::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(1050px,100%);border-left:1px solid rgba(150,190,175,.12);border-right:1px solid rgba(150,190,175,.12);box-shadow:inset 1px 0 0 rgba(255,255,255,.012),inset -1px 0 0 rgba(255,255,255,.012);pointer-events:none;z-index:-1;transition:border-color .45s ease,box-shadow .45s ease}
+body.chat-active .messages{transition:background-color .45s ease,padding .45s ease}
+body.dark-mode.chat-active .messages::before{border-left-color:rgba(190,175,230,.10);border-right-color:rgba(190,175,230,.10);box-shadow:inset 1px 0 0 rgba(255,255,255,.012),inset -1px 0 0 rgba(255,255,255,.012)}
+@media(max-width:520px){body.chat-active .messages::before{width:100%;border-left-color:rgba(150,190,175,.08);border-right-color:rgba(150,190,175,.08)}}
