@@ -9,6 +9,9 @@ let db;
 let currentUser = null;
 let currentChat = null;
 let chatChannel = null;
+let typingChannel = null;
+let typingTimer = null;
+let localTyping = false;
 let waitingTimer = null;
 let isWaiting = false;
 let presenceChannel = null;
@@ -186,6 +189,10 @@ async function openChat(chatId) {
   waitingTimer = null;
   isWaiting = false;
   currentChat = chatId;
+  clearTimeout(typingTimer);
+  localTyping = false;
+  $("typingIndicator").hidden = true;
+  if (typingChannel) { await db.removeChannel(typingChannel); typingChannel = null; }
   clearInterval(messagePollTimer);
   messagePollTimer = null;
   seenMessageIds = new Set();
@@ -241,8 +248,27 @@ async function openChat(chatId) {
     )
     .subscribe();
 
+  typingChannel = db.channel("chat-typing-" + chatId);
+  typingChannel
+    .on("broadcast", { event: "typing" }, ({ payload }) => {
+      if (!payload || payload.user_id === currentUser.id || payload.user_id !== partnerUserId) return;
+      $("typingIndicator").hidden = !payload.isTyping;
+    })
+    .subscribe();
+
   // Poll as a reliable fallback if Realtime delivery is unavailable.
   messagePollTimer = setInterval(() => pollChatMessages(chatId), 1500);
+}
+
+function sendTypingStatus(isTyping) {
+  if (!typingChannel || !currentChat || !currentUser) return;
+  if (localTyping === isTyping && isTyping) return;
+  localTyping = isTyping;
+  typingChannel.send({
+    type: "broadcast",
+    event: "typing",
+    payload: { user_id: currentUser.id, isTyping }
+  }).catch(error => console.error("Typing status failed:", error));
 }
 
 async function sendMessage(event) {
@@ -270,6 +296,7 @@ async function sendMessage(event) {
   }
 
   input.value = "";
+  sendTypingStatus(false);
 }
 
 async function sendPhoto(file) {
@@ -335,6 +362,9 @@ async function leaveChat() {
     await db.removeChannel(chatChannel);
     chatChannel = null;
   }
+  clearTimeout(typingTimer);
+  if (typingChannel) { await db.removeChannel(typingChannel); typingChannel = null; }
+  $("typingIndicator").hidden = true;
 
   if (currentChat) {
     await db.rpc("end_chat", { p_chat_id: currentChat });
@@ -509,6 +539,12 @@ $("start").addEventListener("click", async () => {
 });
 
 $("messageForm").addEventListener("submit", sendMessage);
+$("message").addEventListener("input", () => {
+  const hasText = Boolean($("message").value.trim());
+  sendTypingStatus(hasText);
+  clearTimeout(typingTimer);
+  if (hasText) typingTimer = setTimeout(() => sendTypingStatus(false), 2200);
+});
 $("next").addEventListener("click", nextStranger);
 $("photoButton").addEventListener("click", () => { if (currentChat) $("photoInput").click(); });
 $("photoInput").addEventListener("change", event => { const file = event.target.files && event.target.files[0]; if (file) sendPhoto(file); });
