@@ -97,3 +97,18 @@ body.dark-mode .composer .photo-button:hover{background:linear-gradient(135deg,#
 @keyframes liveGlow{0%,100%{box-shadow:0 0 0 3px #36c98b22,0 0 0 0 #36c98b00}50%{box-shadow:0 0 0 4px #36c98b30,0 0 10px 3px #36c98b80}}
 body.dark-mode .chat-live-count{color:#70e0b0}
 @media(max-width:520px){.chat-head>div:first-child>small{gap:5px}.chat-live-count{font-size:11px}}
+
+
+/* Incoming friend request toast notification */
+.friend-request-toast{position:fixed;z-index:3000;top:18px;left:50%;display:flex;align-items:center;gap:12px;width:min(390px,calc(100vw - 28px));padding:14px 15px;background:#fff;border:1px solid #d9eee2;border-radius:15px;box-shadow:0 14px 40px #14251e30;color:#20372c;opacity:0;transform:translate(-50%,-18px);transition:opacity .22s ease,transform .22s ease}
+.friend-request-toast[hidden]{display:none!important}
+.friend-request-toast.toast-visible{opacity:1;transform:translate(-50%,0)}
+.friend-toast-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#e9f8ef;font-size:19px}
+.friend-request-toast>div{min-width:0;flex:1}
+.friend-request-toast strong{display:block;font-size:13px;font-weight:800}
+.friend-request-toast p{margin:3px 0 0;color:#637468;font-size:12px;overflow-wrap:anywhere}
+.friend-request-toast>button{align-self:flex-start;padding:2px 7px;background:transparent;color:#718076;font-size:21px;line-height:1}
+body.dark-mode .friend-request-toast{background:#242033;border-color:#3b6650;color:#f4f1ff;box-shadow:0 14px 40px #0008}
+body.dark-mode .friend-toast-icon{background:#203b30}
+body.dark-mode .friend-request-toast p{color:#b9c8bd}
+body.dark-mode .friend-request-toast>button{color:#c5bdcf}
