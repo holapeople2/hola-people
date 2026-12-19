@@ -45,3 +45,6 @@ body.dark-mode .header-tools #homeFriends,body.dark-mode .chat-head-actions #cha
 body.dark-mode .next-button{background:linear-gradient(180deg,#39334d,#302a43);border-color:#514766;color:#e6ddff}
 body.dark-mode .next-button:hover{background:#443b5c}
 @media(max-width:520px){.composer{gap:7px}.next-button{height:42px;padding:0 9px;font-size:11px}.composer .primary{padding:0 13px}}
+
+/* Keep message bubbles only as wide as their content */
+.messages .msg{width:fit-content;max-width:min(80%,600px);}
